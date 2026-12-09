@@ -7,13 +7,16 @@
 """
 
 import argparse
+import os
 import re
 import socket
+import subprocess
 import sys
 import threading
 import time
 import webbrowser
 from collections import deque
+from pathlib import Path
 
 import ollama
 
@@ -63,6 +66,15 @@ def think(brain: Brain, text: str) -> str:
     except ollama.ResponseError as e:
         print(f"(Ollama error: {e.error})")
         return "Something went wrong while I was thinking."
+
+
+def start_ollama() -> bool:
+    """Open the Ollama app (llama icon in the system tray), which runs the AI models. False if not found."""
+    app = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama app.exe"
+    if not app.is_file():
+        return False
+    subprocess.Popen([str(app)], cwd=app.parent)
+    return True
 
 
 def already_running() -> bool:
@@ -320,14 +332,14 @@ def main():
     print(f"Memory: {memory.status}")
     deep = DeepThinker(bus, memory)
     brain = Brain(deep=deep, memory=memory, on_tool=bus.action)
-    # Right after logging in to Windows, Ollama may still be starting: give it up to a minute.
+    # Ollama doesn't start with Windows, so start it if it isn't running, then give it up to a minute.
     for attempt in range(13):
         try:
             brain.setup()
             break
         except ConnectionError:
             if attempt == 0:
-                print("Waiting for Ollama to start...")
+                print("Starting Ollama..." if start_ollama() else "Waiting for Ollama to start...")
             time.sleep(5)
     else:
         sys.exit(

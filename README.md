@@ -40,15 +40,15 @@ with the pairing code it makes fresh at every start.
 | `bus.py` | The live link to the website (and serves it locally at http://localhost:8765) |
 | `pc_tools.py` | What Jarvis can do: web search, weather, apps, music, volume, timers... |
 | `voice.py` | Turns text into speech, plays the beeps |
-| `launcher.py` | Runs from login; starts Jarvis when the website asks |
+| `launcher.py` | Optional: lets the website start Jarvis (see "Starting from the website") |
 | `docs/` | The website (published by GitHub Pages) |
 | `config.py` | Reads your settings from `.env` |
 
 ## Setup
 
 Already done on this PC:
-- **Ollama** (runs the AI models) is installed and starts with Windows, with **qwen3.5:2b** (quick)
-  and **qwen3.5:4b** (deep) downloaded.
+- **Ollama** (runs the AI models) is installed, with **qwen3.5:2b** (quick) and **qwen3.5:4b**
+  (deep) downloaded. It doesn't start with Windows; Jarvis starts it when needed.
 - The **GitHub CLI** is signed in, which Jarvis uses to reach its memory repo.
 - The Python packages are installed in `.venv`.
 
@@ -59,8 +59,8 @@ On a new PC: install Ollama (https://ollama.com) and the GitHub CLI (`gh auth lo
 
 ## Run it
 
-Make sure Ollama is running (llama icon in the system tray). Then double-click `run_jarvis.bat`.
-Jarvis starts and opens the website with the pairing code filled in.
+Double-click `run_jarvis.bat`. Jarvis starts Ollama if it isn't running (llama icon in the system
+tray), then opens the website with the pairing code filled in. Nothing starts with Windows.
 The first time, Chrome may ask to let the site reach apps on this device: choose **Allow**.
 
 - Say **"Hey Jarvis"**, wait for the beep, and talk. Or click the mic button on the website, or type there.
@@ -71,16 +71,15 @@ The first time, Chrome may ask to let the site reach apps on this device: choose
 - **"Remember that my exam is on Friday"** saves a memory. **"What do you remember about my exam?"** recalls it.
 - Say **"Goodbye"**, or press Ctrl+C in the Jarvis window, to quit.
 
-**Starts with Windows, and from the website:** a shortcut in your Startup folder runs
-`launcher.py` at login. It starts Jarvis (minimized) and opens the website, then keeps waiting
-quietly (it uses almost no memory). Whenever you open https://chanwoo777.github.io/jarvis/ and
-Jarvis isn't running, the page asks the launcher, which starts Jarvis and hands the page its
-pairing code. No second tab, nothing to type. The launcher only accepts Jarvis's own website and
-can only start Jarvis. The page starts Jarvis automatically once per visit, never after you closed
-Jarvis yourself; the **Start Jarvis** button is there for that.
+**Starting from the website (optional):** while `launcher.py` runs, opening
+https://chanwoo777.github.io/jarvis/ starts Jarvis if it isn't running and hands the page its
+pairing code. Start the launcher with `.venv\Scripts\pythonw.exe launcher.py` (it waits quietly,
+using almost no memory; end `pythonw.exe` in Task Manager to stop it). The launcher only accepts
+Jarvis's own website and can only start Jarvis. It is not set to run at login.
 
-To stop all of this, press Win+R, type `shell:startup`, delete `Jarvis.lnk`, and restart the PC
-(or end `pythonw.exe` in Task Manager).
+To run Jarvis at every login instead, put a shortcut to
+`.venv\Scripts\pythonw.exe launcher.py --start` (start in this folder) in the Startup folder
+(Win+R, `shell:startup`).
 
 Type instead of talking: `.venv\Scripts\python.exe main.py --text`.
 If GitHub Pages is unavailable, the same site works at http://localhost:8765 while Jarvis runs.
@@ -96,7 +95,7 @@ loud the mic hears you and how sure it is you said "Hey Jarvis" (it must reach 0
 | Website shows "Reconnecting…" after being in the background | Normal: Chrome pauses background tabs to save power. It reconnects by itself (heartbeat every 15 s) and instantly when you return to the tab. For extra safety: Chrome Settings › Performance › "Always keep these sites active" › add `chanwoo777.github.io` |
 | Website says "Pairing code expired" | Jarvis was restarted. Use the tab it just opened, or type the code from the Jarvis window |
 | Website can't connect at all | Allow "access other apps on this device" in Chrome (padlock icon > Site settings), or use http://localhost:8765 |
-| "Can't reach Ollama" | Open "Ollama" from the Start menu, wait a few seconds, try again |
+| "Can't reach Ollama" | Jarvis tries to start it; if that fails, open "Ollama" from the Start menu, wait a few seconds, try again |
 | Everything slows down during deep thinking | Both AI models are in memory (about 6 GB). Close Chrome tabs and other big apps. The deep model unloads 3 minutes after it finishes |
 | Answers are too simple | Set `OLLAMA_MODEL=qwen3.5:4b` in `.env` (smarter, slower) |
 | Jarvis doesn't react to "Hey Jarvis" | Run the mic test; lower `WAKE_THRESHOLD` in `.env` to `0.3` |
